@@ -1,103 +1,239 @@
-import Image from "next/image";
+'use client'
+
+import { useAccount, useDisconnect } from "wagmi"
+import { modal } from "@/context"
+import { useState, useEffect } from "react"
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const { address, isConnected, isConnecting } = useAccount()
+  const { disconnect } = useDisconnect()
+  const [mounted, setMounted] = useState(false)
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted) {
+    return null
+  }
+
+  const features = [
+    {
+      title: "Secure Connections",
+      description: "Connect with confidence using industry-standard security protocols",
+      icon: "🔒"
+    },
+    {
+      title: "Multi-Chain Support",
+      description: "Support for Ethereum, Base, and other popular networks",
+      icon: "⛓️"
+    },
+    {
+      title: "Easy Integration",
+      description: "Simple and intuitive wallet connection experience",
+      icon: "🚀"
+    },
+    {
+      title: "Real-time Updates",
+      description: "Live balance and transaction updates across all networks",
+      icon: "⚡"
+    }
+  ]
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+      {/* Navigation */}
+      <nav className="relative z-10 px-6 py-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-sm">W</span>
+            </div>
+            <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              WalletKit
+            </span>
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            {isConnected ? (
+              <div className="flex items-center space-x-3">
+                <div className="glass rounded-lg px-4 py-2">
+                  <span className="text-sm font-medium text-green-600 dark:text-green-400">
+                    {address?.slice(0, 6)}...{address?.slice(-4)}
+                  </span>
+                </div>
+                <button
+                  onClick={() => disconnect()}
+                  className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-all duration-200 hover:scale-105"
+                >
+                  Disconnect
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => modal.open()}
+                disabled={isConnecting}
+                className="px-6 py-2 gradient-primary text-white rounded-lg font-medium transition-all duration-200 hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isConnecting ? "Connecting..." : "Connect Wallet"}
+              </button>
+            )}
+          </div>
         </div>
+      </nav>
+
+      {/* Hero Section */}
+      <main className="relative">
+        <div className="max-w-7xl mx-auto px-6 py-20">
+          <div className="text-center animate-fade-in">
+            <h1 className="text-5xl md:text-7xl font-bold mb-6">
+              <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent animate-gradient">
+                Connect Your Wallet
+              </span>
+            </h1>
+            <p className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto leading-relaxed">
+              Experience the future of Web3 with our secure, fast, and user-friendly wallet connection platform
+            </p>
+            
+            {!isConnected ? (
+              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button
+                  onClick={() => modal.open()}
+                  disabled={isConnecting}
+                  className="px-8 py-4 gradient-primary text-white rounded-xl font-semibold text-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed min-w-[200px]"
+                >
+                  {isConnecting ? (
+                    <div className="flex items-center justify-center space-x-2">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      <span>Connecting...</span>
+                    </div>
+                  ) : (
+                    "Get Started"
+                  )}
+                </button>
+                <button className="px-8 py-4 glass rounded-xl font-semibold text-lg transition-all duration-300 hover:scale-105">
+                  Learn More
+                </button>
+              </div>
+            ) : (
+              <div className="glass rounded-2xl p-8 max-w-md mx-auto">
+                <div className="flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full mx-auto mb-4">
+                  <span className="text-2xl">✅</span>
+                </div>
+                <h3 className="text-2xl font-bold text-green-600 dark:text-green-400 mb-2">
+                  Wallet Connected!
+                </h3>
+                <p className="text-gray-600 dark:text-gray-300 mb-4">
+                  Your wallet is successfully connected and ready to use.
+                </p>
+                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
+                  <p className="text-sm font-mono text-gray-800 dark:text-gray-200">
+                    {address}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Features Section */}
+        <div className="max-w-7xl mx-auto px-6 py-20">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">
+              <span className="bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
+                Why Choose WalletKit?
+              </span>
+            </h2>
+            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+              Built with modern technology and security best practices
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {features.map((feature, index) => (
+              <div
+                key={index}
+                className="glass rounded-2xl p-6 hover:scale-105 transition-all duration-300 animate-fade-in"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                <div className="text-4xl mb-4">{feature.icon}</div>
+                <h3 className="text-xl font-bold mb-3 text-gray-900 dark:text-white">
+                  {feature.title}
+                </h3>
+                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Stats Section */}
+        <div className="max-w-7xl mx-auto px-6 py-20">
+          <div className="glass rounded-3xl p-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+              <div className="animate-fade-in">
+                <div className="text-4xl md:text-5xl font-bold gradient-primary bg-clip-text text-transparent mb-2">
+                  10M+
+                </div>
+                <p className="text-gray-600 dark:text-gray-300 text-lg">Wallets Connected</p>
+              </div>
+              <div className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
+                <div className="text-4xl md:text-5xl font-bold gradient-secondary bg-clip-text text-transparent mb-2">
+                  50+
+                </div>
+                <p className="text-gray-600 dark:text-gray-300 text-lg">Supported Networks</p>
+              </div>
+              <div className="animate-fade-in" style={{ animationDelay: '0.2s' }}>
+                <div className="text-4xl md:text-5xl font-bold gradient-accent bg-clip-text text-transparent mb-2">
+                  99.9%
+                </div>
+                <p className="text-gray-600 dark:text-gray-300 text-lg">Uptime</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA Section */}
+        {!isConnected && (
+          <div className="max-w-7xl mx-auto px-6 py-20">
+            <div className="text-center glass rounded-3xl p-12">
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">
+                <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  Ready to Get Started?
+                </span>
+              </h2>
+              <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+                Join millions of users who trust WalletKit for their Web3 journey
+              </p>
+              <button
+                onClick={() => modal.open()}
+                disabled={isConnecting}
+                className="px-10 py-4 gradient-primary text-white rounded-xl font-semibold text-xl transition-all duration-300 hover:scale-105 hover:shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isConnecting ? "Connecting..." : "Connect Your Wallet Now"}
+              </button>
+            </div>
+          </div>
+        )}
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      {/* Footer */}
+      <footer className="border-t border-gray-200 dark:border-gray-800 mt-20">
+        <div className="max-w-7xl mx-auto px-6 py-12">
+          <div className="text-center">
+            <div className="flex items-center justify-center space-x-2 mb-4">
+              <div className="w-6 h-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-md"></div>
+              <span className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                WalletKit
+              </span>
+            </div>
+            <p className="text-gray-600 dark:text-gray-400">
+              Built with ❤️ using Next.js, Tailwind CSS, and Reown AppKit
+            </p>
+          </div>
+        </div>
       </footer>
     </div>
-  );
+  )
 }
